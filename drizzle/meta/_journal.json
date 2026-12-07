@@ -64,6 +64,13 @@
       "when": 1790610096097,
       "tag": "0008_blood_pressure",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796661809186,
+      "tag": "0009_fitness",
+      "breakpoints": true
     }
   ]
 }

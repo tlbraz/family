@@ -125,7 +125,7 @@ export type TaskInput = Pick<Task, 'title' | 'due' | 'memberId'>;
 export interface AppConfig {
   me: Member | null;
   meTracksBp: boolean; // show the quick "log blood pressure" button
-  features: { ai: boolean; google: boolean; telegram: boolean; money?: boolean; docs?: boolean; watch?: boolean };
+  features: { ai: boolean; google: boolean; telegram: boolean; money?: boolean; docs?: boolean; watch?: boolean; health?: boolean };
 }
 
 /** What Claude reads out of a photo or a sentence; the user confirms it in the event form. */

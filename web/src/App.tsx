@@ -11,14 +11,15 @@ import { EventSheet } from './components/EventSheet';
 import { FamilyView } from './components/FamilyView';
 import { DocsView } from './components/DocsView';
 import { Groceries } from './components/Groceries';
+import { HealthView } from './components/HealthView';
 import { Icon } from './components/Icon';
 import { MoneyView } from './components/MoneyView';
 import { WatchView } from './components/WatchView';
 import { SignIn } from './components/SignIn';
 import { TaskSheet } from './components/TaskSheet';
 
-type Tab = 'calendar' | 'groceries' | 'docs' | 'family' | 'money' | 'watch';
-const TABS: Tab[] = ['calendar', 'groceries', 'docs', 'family', 'money', 'watch'];
+type Tab = 'calendar' | 'groceries' | 'docs' | 'family' | 'money' | 'watch' | 'health';
+const TABS: Tab[] = ['calendar', 'groceries', 'docs', 'family', 'money', 'watch', 'health'];
 const TAB_KEY = 'family.tab';
 
 // The tab survives a refresh (and the reload after a deploy); opening the app afresh starts on the home tab —
@@ -90,7 +91,7 @@ export function App() {
   useEffect(() => {
     if (!config) return;
     const f = config.features;
-    const gone = (tab === 'docs' && !f.docs) || (tab === 'money' && !(f.money && config.me)) || (tab === 'watch' && !f.watch);
+    const gone = (tab === 'docs' && !f.docs) || (tab === 'money' && !(f.money && config.me)) || (tab === 'watch' && !f.watch) || (tab === 'health' && !(f.health && config.me));
     if (gone) setTab(homeTab(config));
   }, [config, tab]);
 
@@ -147,6 +148,7 @@ export function App() {
         {tab === 'docs' && config?.features.docs && <DocsView />}
         {tab === 'money' && me && config?.features.money && <MoneyView meName={me.name} />}
         {tab === 'watch' && config?.features.watch && <WatchView />}
+        {tab === 'health' && me && config?.features.health && <HealthView members={members} me={members.find((m) => m.id === me.id) ?? me} telegramOn={!!config.features.telegram} />}
         {tab === 'family' && <FamilyView members={members} canEdit={canEdit} googleOn={!!config?.features.google} telegramOn={!!config?.features.telegram} onChanged={loadAll} />}
 
         <footer className="footer">
@@ -181,6 +183,7 @@ export function App() {
             ...(config?.features.docs ? ([['docs', 'docs', 'Docs']] as const) : []),
             ...(config?.features.money ? ([['money', 'money', 'Money']] as const) : []),
             ...(config?.features.watch ? ([['watch', 'film', 'Watch']] as const) : []),
+            ...(config?.features.health ? ([['health', 'heart', 'Health']] as const) : []),
             ['family', 'people', 'Family'],
           ] as const
         ).map(([id, icon, label]) => (

@@ -1,0 +1,43 @@
+/* The Health tab: water, supplements, weight, plan. */
+.fit-view { display: flex; flex-direction: column; gap: 12px; }
+.fit-who { align-self: flex-start; }
+.fit-off { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.fit-card { display: flex; flex-direction: column; gap: 10px; }
+.fit-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fit-toggle { width: 100%; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+.fit-title { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.05rem; }
+.fit-num { font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; }
+.fit-done { color: var(--ok); }
+.fit-sub { margin: -4px 0 0; }
+
+.fit-bar { height: 10px; border-radius: 5px; background: var(--soft); overflow: hidden; }
+.fit-bar span { display: block; height: 100%; border-radius: 5px; background: #3b82c4; transition: width 0.3s; }
+.fit-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.fit-other { display: flex; gap: 8px; align-items: center; }
+.fit-other input { width: 96px; min-height: 40px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font: inherit; color: var(--ink); }
+.fit-card > button.link { align-self: flex-start; }
+
+.fit-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.fit-list li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+.fit-list li > span:first-child { min-width: 72px; font-variant-numeric: tabular-nums; }
+.fit-list li > .muted { flex: 1; }
+.fit-list li.fit-editing { display: block; }
+
+.fit-slot { display: grid; grid-template-columns: 48px 1fr; gap: 8px; align-items: start; }
+.fit-time { padding-top: 10px; font-weight: 800; font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fit-slot.due .fit-time { color: var(--ink); }
+.fit-pills { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.fit-pill { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.fit-pill.on { background: var(--soft); border-color: transparent; }
+.fit-pill.on b { text-decoration: line-through; text-decoration-color: var(--muted); }
+.fit-check { display: grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 7px; border: 2px solid var(--line); color: var(--card); }
+.fit-pill.on .fit-check { background: var(--ok); border-color: var(--ok); }
+.fit-pill-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+.fit-chart { width: 100%; height: 90px; }
+.fit-chart circle { fill: var(--muted); opacity: 0.55; }
+.fit-chart polyline { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
+
+.fit-plan { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.fit-plan > .chip, .fit-plan > .danger-link { align-self: flex-start; }
+.fit-form { display: flex; flex-direction: column; gap: 8px; padding: 8px 0; }

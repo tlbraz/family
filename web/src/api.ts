@@ -10,6 +10,7 @@ export interface GoogleStatus {
 }
 
 import type { BpInput, BpLog, BpReading } from '../../shared/bp';
+import type { FitnessDay, SupplementInput } from '../../shared/fitness';
 
 export interface TelegramStatus {
   bot: string | null;
@@ -80,6 +81,15 @@ export const api = {
   addBp: (memberId: number, r: BpInput) => request<BpReading>(`/bp/${memberId}`, json('POST', r)),
   deleteBp: (memberId: number, id: number) => request<void>(`/bp/${memberId}/readings/${id}`, json('DELETE')),
   bpReportUrl: (memberId: number, from: string, to: string) => `/api/bp/${memberId}/report?from=${from}&to=${to}`,
+  fitness: (memberId: number, day?: string) => request<FitnessDay>(`/fitness/${memberId}${day ? `?day=${day}` : ''}`),
+  fitnessSettings: (memberId: number, s: { enabled: boolean; telegramId?: string | null; waterTargetMl?: number }) => request<FitnessDay>(`/fitness/${memberId}/settings`, json('PUT', s)),
+  addWater: (memberId: number, ml: number) => request<FitnessDay>(`/fitness/${memberId}/water`, json('POST', { ml })),
+  addWeight: (memberId: number, kg: number, at?: string) => request<FitnessDay>(`/fitness/${memberId}/weight`, json('POST', { kg, at })),
+  deleteFitnessEntry: (memberId: number, kind: 'water' | 'weight', id: number) => request<void>(`/fitness/${memberId}/${kind}/${id}`, json('DELETE')),
+  saveSupplement: (memberId: number, input: SupplementInput, id?: number) =>
+    request<FitnessDay>(`/fitness/${memberId}/supplements${id ? `/${id}` : ''}`, json(id ? 'PUT' : 'POST', input)),
+  stopSupplement: (memberId: number, id: number) => request<FitnessDay>(`/fitness/${memberId}/supplements/${id}`, json('DELETE')),
+  markTaken: (memberId: number, t: { day: string; time: string; taken: boolean; ids: number[] }) => request<FitnessDay>(`/fitness/${memberId}/taken`, json('POST', t)),
 
   telegram: () => request<TelegramStatus>('/telegram'),
   addTelegram: (id: string, name: string) => request<TelegramStatus>('/telegram/chats', json('POST', { id, name })),

@@ -11,6 +11,7 @@ import { runBankAlerts, runBillAlerts, runDocumentAlerts, runOwedAlerts } from '
 import { runValuations } from './lib/valuations';
 import { runWantedSearch } from './lib/arr';
 import { bpFromTelegram } from './lib/bp';
+import { fitnessFromTelegram, fitnessHelp, runSupplementReminders, supplementTap } from './lib/fitness';
 import { loadTelegramChats, pollTelegram } from './lib/telegram';
 import { seed } from './seed';
 
@@ -73,6 +74,7 @@ const timers = [
   setInterval(() => void runDigests(db).catch(logErr('digest')), 60_000),
   setInterval(() => void syncRound(db), 2 * 60_000),
   setInterval(() => void runReminders(db).catch(logErr('reminders')), 60_000),
+  setInterval(() => void runSupplementReminders(db).catch(logErr('supplement reminders')), 60_000),
   setInterval(() => void runDocumentAlerts(db).catch(logErr('document alerts')), 60_000),
   setInterval(() => void afterMoney(runMoney()), 20 * 60_000),
   // Wanted films that are out but still missing: Radarr searches for them once a day.
@@ -80,8 +82,14 @@ const timers = [
 ];
 void afterMoney(runMoney());
 void syncRound(db);
-// Messages people send the bot (for now: blood pressure readings).
-const inbox = process.env.TELEGRAM_BOT_TOKEN ? pollTelegram(db, (m) => bpFromTelegram(db, m)) : null;
+// Messages people send the bot: weight and water (Health tab), blood pressure readings; and taps on "Taken".
+const inbox = process.env.TELEGRAM_BOT_TOKEN
+  ? pollTelegram(
+      db,
+      async (m) => (await fitnessFromTelegram(db, m)) ?? (await bpFromTelegram(db, m)) ?? fitnessHelp(db, m),
+      (t) => supplementTap(db, t),
+    )
+  : null;
 
 for (const signal of ['SIGTERM', 'SIGINT']) {
   process.on(signal, () => {

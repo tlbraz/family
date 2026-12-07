@@ -160,3 +160,73 @@ export const bpReadings = pgTable(
   },
   (t) => [index('bp_readings_member_at_idx').on(t.memberId, t.at)],
 );
+
+// Health tab (weight, water, supplements), for the adults who turn it on (only ever served to signed-in parents).
+// A settings row means "this person uses it"; telegram_id is their private chat with the bot (reminders, logging).
+export const fitnessSettings = pgTable('fitness_settings', {
+  memberId: integer('member_id')
+    .primaryKey()
+    .references(() => members.id, { onDelete: 'cascade' }),
+  telegramId: text('telegram_id'),
+  waterTargetMl: integer('water_target_ml').notNull().default(2500),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const weights = pgTable(
+  'weights',
+  {
+    id: serial('id').primaryKey(),
+    memberId: integer('member_id')
+      .notNull()
+      .references(() => members.id, { onDelete: 'cascade' }),
+    at: timestamp('at', { withTimezone: true }).notNull(),
+    grams: integer('grams').notNull(),
+    source: text('source').$type<'app' | 'telegram' | 'watch'>().notNull().default('app'),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index('weights_member_at_idx').on(t.memberId, t.at)],
+);
+
+export const waterLogs = pgTable(
+  'water_logs',
+  {
+    id: serial('id').primaryKey(),
+    memberId: integer('member_id')
+      .notNull()
+      .references(() => members.id, { onDelete: 'cascade' }),
+    at: timestamp('at', { withTimezone: true }).notNull(),
+    ml: integer('ml').notNull(),
+    source: text('source').$type<'app' | 'telegram' | 'watch'>().notNull().default('app'),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index('water_logs_member_at_idx').on(t.memberId, t.at)],
+);
+
+// The plan: what to take and when ("08:30"). Stopping one keeps its history (active = false).
+export const supplements = pgTable('supplements', {
+  id: serial('id').primaryKey(),
+  memberId: integer('member_id')
+    .notNull()
+    .references(() => members.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  dose: text('dose'),
+  times: jsonb('times').$type<string[]>().notNull().default([]),
+  note: text('note'),
+  active: boolean('active').notNull().default(true),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+// One row per dose taken: supplement × day × planned time.
+export const supplementDoses = pgTable(
+  'supplement_doses',
+  {
+    supplementId: integer('supplement_id')
+      .notNull()
+      .references(() => supplements.id, { onDelete: 'cascade' }),
+    day: date('day').notNull(),
+    time: text('time').notNull(),
+    takenAt: timestamp('taken_at', { withTimezone: true }).defaultNow().notNull(),
+    source: text('source').$type<'app' | 'telegram'>().notNull().default('app'),
+  },
+  (t) => [primaryKey({ columns: [t.supplementId, t.day, t.time] })],
+);

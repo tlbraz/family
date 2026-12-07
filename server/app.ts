@@ -21,6 +21,7 @@ import { hookRoutes, watchRoutes } from './routes/watch';
 import { shareRoutes } from './routes/share';
 import { taskRoutes } from './routes/tasks';
 import { bpRoutes } from './routes/bp';
+import { fitnessRoutes } from './routes/fitness';
 import { billOverrides, saveBillOverrides } from './lib/alerts';
 import { accountIbans, cleanIban, saveIban } from './lib/ibans';
 import { bpSettingsOf } from './lib/bp';
@@ -62,7 +63,7 @@ export function createApp(db: Db, hooks: AppHooks = noop) {
     const body: AppConfig = {
       me: me ? toMember(me) : null,
       meTracksBp: me?.role === 'parent' && !!(await bpSettingsOf(db, me.id)),
-      features: { ai: aiEnabled(), google: googleEnabled(), telegram: !!process.env.TELEGRAM_BOT_TOKEN, money: moneyEnabled() && me?.role === 'parent', docs: paperlessEnabled() && me?.role === 'parent', watch: me?.role === 'parent' },
+      features: { ai: aiEnabled(), google: googleEnabled(), telegram: !!process.env.TELEGRAM_BOT_TOKEN, money: moneyEnabled() && me?.role === 'parent', docs: paperlessEnabled() && me?.role === 'parent', watch: me?.role === 'parent', health: me?.role === 'parent' },
     };
     return c.json(body);
   });
@@ -77,6 +78,7 @@ export function createApp(db: Db, hooks: AppHooks = noop) {
   api.route('/share', shareRoutes());
   api.route('/tasks', taskRoutes(db));
   api.route('/bp', bpRoutes(db));
+  api.route('/fitness', fitnessRoutes(db));
   api.route('/upcoming', upcomingRoutes(db));
   api.route('/', eventRoutes(db, hooks));
 

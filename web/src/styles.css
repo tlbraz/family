@@ -218,6 +218,12 @@ img.avatar { object-fit: cover; }
 }
 .tabs button { display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: 0; padding: 6px 0; color: var(--muted); font-size: 0.75rem; font-weight: 700; }
 .tabs button.on { color: var(--ink); }
+.tabs button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Seven tabs on a phone: a little less side padding and smaller labels so "Groceries" still fits. */
+@media (max-width: 420px) {
+  .tabs { padding-left: 4px; padding-right: 4px; }
+  .tabs button { font-size: 0.68rem; letter-spacing: -0.01em; }
+}
 
 .footer { margin-top: 36px; text-align: center; font-size: 0.75rem; color: var(--muted); }
 .up { color: var(--ok); }
