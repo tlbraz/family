@@ -142,3 +142,4 @@
 .fit-copy { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 100%; }
 .fit-copy code { font-size: 0.8rem; padding: 4px 8px; border-radius: 8px; background: var(--soft); overflow-wrap: anywhere; }
 .wl-watch { display: block; color: var(--muted); font-weight: 600; }
+.fit-stale { margin: 0; padding: 8px 10px; border-radius: 12px; background: #fdeccd; color: #7a4a00; }

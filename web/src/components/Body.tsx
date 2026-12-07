@@ -9,7 +9,7 @@ import { Icon } from './Icon';
 const kg = (n: number) => `${n.toLocaleString('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`;
 const ago = (iso: string) => {
   const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
-  return days <= 0 ? `today ${timeOf(iso)}` : days === 1 ? 'yesterday' : `${days} days ago`;
+  return days <= 0 ? `today ${timeOf(iso)}` : days === 1 ? 'yesterday' : days < 60 ? `${days} days ago` : `${Math.round(days / 30.4)} months ago`;
 };
 const hm = (mins: number) => `${Math.floor(mins / 60)}h${String(mins % 60).padStart(2, '0')}`;
 
@@ -74,6 +74,9 @@ export function BodyCard({ memberId, refreshKey }: { memberId: number; refreshKe
             </div>
           ))}
         </div>
+      )}
+      {Date.now() - new Date(b.at).getTime() > 14 * 86_400_000 && (
+        <p className="small fit-stale">No weigh-in from the scale since {new Date(b.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}: check that Renpho still writes to Health Connect.</p>
       )}
       {b.bmi === null && <p className="muted small">Add your height under Plan & settings for the BMI.</p>}
     </section>

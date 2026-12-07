@@ -137,7 +137,11 @@ function bySource(rows: { source: string | null; value: number | null }[]) {
 /** The latest weigh-in with what the scale measured at the same time, and the weight over 120 days. */
 export async function bodyStats(db: Db, memberId: number, now = new Date()): Promise<BodyStats | null> {
   const [s] = await db.select().from(fitnessSettings).where(eq(fitnessSettings.memberId, memberId));
-  const since = addDays(now, -120);
+  // The last 120 days, reaching further back for the latest weigh-in when it's older (the scale stopped syncing…).
+  const [lastScale] = await db.select({ start: healthRecords.start }).from(healthRecords).where(and(eq(healthRecords.memberId, memberId), eq(healthRecords.type, 'weight'))).orderBy(desc(healthRecords.start)).limit(1);
+  const [lastTyped] = await db.select({ at: weights.at }).from(weights).where(eq(weights.memberId, memberId)).orderBy(desc(weights.at)).limit(1);
+  const latest = Math.max(lastScale?.start.getTime() ?? 0, lastTyped?.at.getTime() ?? 0);
+  const since = new Date(Math.min(addDays(now, -120).getTime(), latest ? latest - 86_400_000 : Infinity));
   const rows = await records(db, memberId, ['weight', 'body_fat', 'lean_body_mass', 'bone_mass', 'basal_metabolic_rate'], since, addDays(now, 1));
   const typed = await db.select().from(weights).where(and(eq(weights.memberId, memberId), gte(weights.at, since)));
   const points = [
