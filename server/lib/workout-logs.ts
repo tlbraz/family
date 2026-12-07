@@ -38,9 +38,12 @@ export async function addWorkoutLog(db: Db, memberId: number, image: ImageInput,
   const [row] = await db.insert(workoutLogs).values({ memberId, day, title: 'Workout', mime: image.mediaType, photo: image.data }).returning();
   try {
     const r = await read(image);
+    const planDate = /^\d{4}-\d{2}-\d{2}$/.test(r.date ?? '') ? r.date! : null;
+    // The date on the plan is the day it was done (it lines up with the watch), when it's a recent one.
+    const done = planDate && planDate <= day && planDate >= dateKey(addDays(parseDateKey(day), -14)) ? planDate : day;
     const [updated] = await db
       .update(workoutLogs)
-      .set({ title: r.title.slice(0, 120) || 'Workout', planDate: /^\d{4}-\d{2}-\d{2}$/.test(r.date ?? '') ? r.date : null, sections: r.sections.slice(0, 12).map((s) => ({ name: s.name.slice(0, 80), lines: s.lines.slice(0, 30).map((l) => l.slice(0, 200)) })) })
+      .set({ day: done, title: r.title.slice(0, 120) || 'Workout', planDate, sections: r.sections.slice(0, 12).map((s) => ({ name: s.name.slice(0, 80), lines: s.lines.slice(0, 30).map((l) => l.slice(0, 200)) })) })
       .where(eq(workoutLogs.id, row!.id))
       .returning();
     return { log: toLog(updated!), problem: null };

@@ -21,9 +21,10 @@ Install it on a phone with *Share → Add to Home Screen*.
   (and on today once late); anyone can tick them off, and ticked ones drop off the next day. The "To-dos" switch
   next to Week/Month hides them on that device. Add one from the Add button → To-do.
 - **Family**: members with colour, role and birthday (birthdays show up every year with the age).
-- **Health** tab (parents only, per adult, turned on per person): **water** against a daily target (+250 / +500 ml,
-  default 2.5 L), **supplements** (name, dose, times, note) ticked off per time, and **weight** with a 7-day average
-  line. With their own chat with the bot picked under Plan & settings: a private Telegram message at each supplement
+- **Health** tab (parents only, your own; turned on per person): **today's rings** (water, supplements, workout) round
+  the streak, one **Workout** button (LIIFT MORE or a photo of what you did, in a sheet), **water** in a glass that
+  fills (+250 / +500 ml, default 2.5 L target), **supplements** as coloured pills ticked off per time. (Weight is
+  kept from the bot and the scale sync; no manual weight card.) With their own chat with the bot picked under Plan & settings: a private Telegram message at each supplement
   time with a **Taken** button, and logging by message — `82.4` (weight), `água 500` / `água` (a 250 ml glass),
   `undo`. **Workouts: LIIFT MORE** (started under Plan & settings) as a sequence of its 40 workouts, not dates: the card
   shows the one up next (skip a day and it waits, train every day and it moves on), **Play** / **On the TV** from the

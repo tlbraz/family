@@ -61,3 +61,56 @@
 .pg-legend i.some { background: #f3c969; }
 .pg-legend i.missed { background: color-mix(in srgb, #c2413b 30%, var(--card)); }
 .pg-detail { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 12px; background: var(--soft); }
+
+/* Today: three rings (water, supplements, workout). */
+.fit-today { display: flex; align-items: center; gap: 16px; }
+.fit-rings { width: 132px; height: 132px; flex: none; }
+.fit-rings .track { fill: none; stroke-width: 11; opacity: 0.16; }
+.fit-rings .fill { fill: none; stroke-width: 11; stroke-linecap: round; transition: stroke-dashoffset 0.8s cubic-bezier(.2,.8,.2,1); }
+.fit-rings .water circle, .fit-leg.water i { stroke: #3b82c4; background: #3b82c4; }
+.fit-rings .pills circle, .fit-leg.pills i { stroke: #8b5cf6; background: #8b5cf6; }
+.fit-rings .work circle, .fit-leg.work i { stroke: #f97316; background: #f97316; }
+.fit-rings-center { font-size: 22px; dominant-baseline: middle; }
+.fit-rings-streak { font-size: 11px; font-weight: 800; fill: var(--ink); }
+.fit-today-text { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.fit-cheer { font-size: 1.1rem; }
+.fit-leg { font-size: 0.85rem; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.fit-leg i { width: 10px; height: 10px; border-radius: 5px; flex: none; }
+
+/* The Workout button. */
+.fit-workout-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; border: 0; border-radius: 18px; background: linear-gradient(120deg, #f97316, #e11d74); color: #fff; font: inherit; text-align: left; cursor: pointer; box-shadow: 0 6px 18px rgba(225, 29, 116, 0.25); }
+.fit-workout-btn:active { transform: scale(0.98); }
+.fit-workout-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: rgba(255, 255, 255, 0.2); flex: none; }
+.fit-workout-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.fit-workout-text b { font-size: 1.15rem; }
+.fit-workout-text span { font-size: 0.85rem; opacity: 0.9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wo-sheet { display: flex; flex-direction: column; gap: 12px; }
+.wo-sheet .card { background: var(--soft); }
+
+/* Water: a glass that fills. */
+.fit-water { flex-direction: row; align-items: flex-start; gap: 14px; }
+.fit-glass { width: 64px; height: 96px; flex: none; }
+.fit-glass-bg { fill: color-mix(in srgb, #3b82c4 8%, var(--card)); }
+.fit-wave { transition: transform 0.8s cubic-bezier(.2,.8,.2,1); }
+.fit-wave path { fill: #3b82c4; opacity: 0.85; animation: fit-wave 3s linear infinite; }
+@keyframes fit-wave { from { transform: translateX(0); } to { transform: translateX(80px); } }
+.fit-glass-edge { fill: none; stroke: var(--line); stroke-width: 3; }
+.fit-water.full .fit-glass-edge { stroke: #3b82c4; }
+.fit-water-main { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fit-big { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.fit-big .muted { font-size: 0.9rem; font-weight: 700; }
+.fit-add { font-weight: 800; }
+.fit-water-main > button.link { align-self: flex-start; }
+
+/* Supplements: a coloured pill each. */
+.fit-caps { display: flex; flex-wrap: wrap; gap: 6px; }
+.fit-cap { --c: #8b5cf6; display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 6px; border-radius: 20px; border: 2px solid color-mix(in srgb, var(--c) 45%, transparent); background: color-mix(in srgb, var(--c) 10%, var(--card)); color: var(--ink); font: inherit; font-weight: 800; font-size: 0.88rem; cursor: pointer; }
+.fit-cap small { font-weight: 600; color: var(--muted); }
+.fit-cap-dot { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 11px; border: 2px solid var(--c); color: #fff; flex: none; }
+.fit-cap.on { background: var(--c); border-color: var(--c); color: #fff; animation: fit-pop 0.35s ease; }
+.fit-cap.on small { color: rgba(255, 255, 255, 0.85); }
+.fit-cap.on .fit-cap-dot { background: rgba(255, 255, 255, 0.25); border-color: #fff; }
+@keyframes fit-pop { 50% { transform: scale(1.1); } }
+.fit-slot { grid-template-columns: 70px 1fr; align-items: center; }
+.fit-slot .fit-time { padding-top: 0; }
+@media (prefers-reduced-motion: reduce) { .fit-wave path, .fit-cap.on { animation: none; } }

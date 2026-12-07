@@ -52,7 +52,7 @@ export function WorkoutLogsCard({ memberId, refreshKey }: { memberId: number; re
   return (
     <section className="card fit-card">
       <div className="fit-head">
-        <span className="fit-title"><Icon name="dumbbell" size={18} /> Workouts</span>
+        <span className="fit-title"><Icon name="camera" size={18} /> From a photo</span>
         {data && (
           <span className="fit-num small">
             {data.thisWeek} this week
@@ -62,7 +62,7 @@ export function WorkoutLogsCard({ memberId, refreshKey }: { memberId: number; re
       </div>
       <input ref={file} type="file" accept="image/*" hidden onChange={(e) => void upload(e.target.files?.[0])} />
       <button className="chip dark wl-add" disabled={busy} onClick={() => file.current?.click()}>
-        <Icon name="camera" size={16} /> {busy ? 'Saving and reading…' : 'Add a workout (photo of the plan)'}
+        <Icon name="camera" size={16} /> {busy ? 'Saving and reading…' : 'Add a workout you did (photo of the plan)'}
       </button>
       {note && <p className="small muted">{note}</p>}
       {error && <p className="error small">{error}</p>}
