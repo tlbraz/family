@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normaliseTime, parseHealthText } from '../../shared/fitness';
+import { dayStatus, normaliseTime, parseHealthText } from '../../shared/fitness';
 import { dueTimes, reminderText } from './fitness';
 
 describe('health messages to the bot', () => {
@@ -54,5 +54,19 @@ describe('supplement reminders', () => {
 
   it('list what to take at that time', () => {
     expect(reminderText('08:30', plan.slice(0, 2))).toBe('💊 <b>08:30</b>\n• Creatine — 5 g\n• Vitamin D — 2000 UI <i>(with food)</i>');
+  });
+});
+
+describe('progress calendar', () => {
+  const d = (water: number, taken: number, planned: number) => ({ water, supplements: { taken, planned } });
+  it('colours a day by the daily goals met: water target and all supplements', () => {
+    expect(dayStatus(d(2600, 5, 5), 2500)).toBe('all');
+    expect(dayStatus(d(2600, 3, 5), 2500)).toBe('some');
+    expect(dayStatus(d(1000, 5, 5), 2500)).toBe('some');
+    expect(dayStatus(d(1000, 0, 5), 2500)).toBe('missed');
+  });
+  it('only counts water when nothing is planned', () => {
+    expect(dayStatus(d(2500, 0, 0), 2500)).toBe('all');
+    expect(dayStatus(d(0, 0, 0), 2500)).toBe('missed');
   });
 });

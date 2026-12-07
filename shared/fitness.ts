@@ -103,3 +103,28 @@ export interface WorkoutLogs {
   lastWorkout: string | null; // the last day with any workout (photo or program)
   thisWeek: number; // workout days since Monday
 }
+
+/** One day on the progress calendar. */
+export interface ProgressDay {
+  day: string; // YYYY-MM-DD
+  water: number; // ml drunk
+  supplements: { taken: number; planned: number };
+  workout: string | null; // what was done, if anything
+  // all: every daily goal met (water target, all supplements) · some · missed · today (still going) · future · off (before Health was on)
+  status: 'all' | 'some' | 'missed' | 'today' | 'future' | 'off';
+}
+
+export interface ProgressMonth {
+  month: string; // YYYY-MM
+  waterTargetMl: number;
+  days: ProgressDay[];
+  streak: number; // days in a row with every daily goal met, up to today (today counts once it's met)
+  workouts: number; // workout days that month
+}
+
+/** How a day went: every daily goal met (water, and supplements when any are planned), some, or none. */
+export function dayStatus(d: Pick<ProgressDay, 'water' | 'supplements'>, target: number): 'all' | 'some' | 'missed' {
+  const goals = [d.water >= target, ...(d.supplements.planned ? [d.supplements.taken >= d.supplements.planned] : [])];
+  const met = goals.filter(Boolean).length;
+  return met === goals.length ? 'all' : met ? 'some' : 'missed';
+}

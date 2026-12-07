@@ -42,3 +42,22 @@
 .fit-plan > .chip, .fit-plan > .danger-link { align-self: flex-start; }
 .fit-form { display: flex; flex-direction: column; gap: 8px; padding: 8px 0; }
 .fit-program { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+/* Progress calendar. */
+.pg-month { display: flex; align-items: center; justify-content: space-between; }
+.pg-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.pg-dow { text-align: center; font-size: 0.7rem; font-weight: 800; color: var(--muted); }
+.pg-day { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; aspect-ratio: 1; min-height: 36px; border: 0; border-radius: 10px; background: var(--soft); color: var(--ink); font: inherit; font-size: 0.85rem; font-weight: 800; cursor: pointer; }
+.pg-day svg { color: inherit; opacity: 0.85; }
+.pg-day.all { background: color-mix(in srgb, var(--ok) 70%, var(--card)); color: #fff; }
+.pg-day.some { background: #f3c969; color: #4a3300; }
+.pg-day.missed { background: color-mix(in srgb, #c2413b 30%, var(--card)); }
+.pg-day.today { background: var(--card); box-shadow: inset 0 0 0 2px var(--ink); }
+.pg-day.off, .pg-day.future { background: transparent; color: var(--muted); font-weight: 600; cursor: default; }
+.pg-day.picked { outline: 2px solid var(--ink); outline-offset: 1px; }
+.pg-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.pg-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; }
+.pg-legend i.all { background: color-mix(in srgb, var(--ok) 70%, var(--card)); }
+.pg-legend i.some { background: #f3c969; }
+.pg-legend i.missed { background: color-mix(in srgb, #c2413b 30%, var(--card)); }
+.pg-detail { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 12px; background: var(--soft); }

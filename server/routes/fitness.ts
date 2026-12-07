@@ -5,6 +5,7 @@ import { KG, ML, normaliseTime } from '../../shared/fitness';
 import type { Db } from '../db';
 import { type AuthEnv, requireParent } from '../lib/auth';
 import { addWater, addWeight, fitnessDay, fitnessSettingsOf, markTaken, saveSupplement, setFitnessSettings, stopSupplement } from '../lib/fitness';
+import { monthProgress } from '../lib/progress';
 import { dateKey } from '../lib/time';
 import { members, waterLogs, weights } from '../schema';
 import { problem } from './validation';
@@ -48,6 +49,14 @@ export function fitnessRoutes(db: Db) {
     if (!m) return c.json({ error: 'Not found' }, 404);
     const d = day.safeParse(c.req.query('day'));
     return c.json(await fitnessDay(db, m.id, d.success ? d.data : today()));
+  });
+
+  // The progress calendar: ?month=YYYY-MM (default this month).
+  r.get('/:id/progress', async (c) => {
+    const m = await adult(Number(c.req.param('id')));
+    if (!m) return c.json({ error: 'Not found' }, 404);
+    const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(c.req.query('month') ?? '') ? c.req.query('month')! : today().slice(0, 7);
+    return c.json(await monthProgress(db, m.id, month, today()));
   });
 
   r.put('/:id/settings', async (c) => {

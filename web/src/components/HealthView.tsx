@@ -6,6 +6,7 @@ import { dateKey, timeOf } from '../dates';
 import { Icon } from './Icon';
 import { WorkoutCard } from './Workout';
 import { WorkoutLogsCard } from './WorkoutLogs';
+import { ProgressCalendar } from './Progress';
 import './Health.css';
 
 // The Health tab, step 1: today's water, supplements and weight, per adult; the plan and Telegram underneath.
@@ -66,6 +67,7 @@ export function HealthView({ me, telegramOn }: { me: Member; telegramOn: boolean
           <WaterCard day={day} onAdd={(ml) => act(api.addWater(who, ml))} onRemove={(id) => act(api.deleteFitnessEntry(who, 'water', id))} />
           <SupplementsCard day={day} onTick={(s, time, taken) => act(api.markTaken(who, { day: day.day, time, taken, ids: [s.id] }))} />
           <WeightCard weights={day.weights} onAdd={(n) => act(api.addWeight(who, n))} onRemove={(id) => act(api.deleteFitnessEntry(who, 'weight', id))} />
+          <ProgressCalendar memberId={who} refreshKey={day} />
           <PlanCard day={day} memberId={who} telegramOn={telegramOn} onChange={act} onWorkouts={() => setWorkoutsKey((k) => k + 1)} />
         </>
       )}

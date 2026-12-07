@@ -10,7 +10,7 @@ export interface GoogleStatus {
 }
 
 import type { BpInput, BpLog, BpReading } from '../../shared/bp';
-import type { FitnessDay, SupplementInput, WorkoutLogs } from '../../shared/fitness';
+import type { FitnessDay, ProgressMonth, SupplementInput, WorkoutLogs } from '../../shared/fitness';
 import type { WorkoutState } from '../../shared/liift';
 
 export interface TelegramStatus {
@@ -95,6 +95,7 @@ export const api = {
   pickWorkout: (memberId: number, week: number, day: number) => request<WorkoutState>(`/workouts/${memberId}/pick`, json('POST', { week, day })),
   saveSets: (memberId: number, week: number, day: number, sets: Record<string, (number | null)[]>) => request<WorkoutState>(`/workouts/${memberId}/sets`, json('PUT', { week, day, sets })),
   finishWorkout: (memberId: number, week: number, day: number, how: 'done' | 'skipped' | 'undo') => request<WorkoutState>(`/workouts/${memberId}/finish`, json('POST', { week, day, how })),
+  progress: (memberId: number, month: string) => request<ProgressMonth>(`/fitness/${memberId}/progress?month=${month}`),
   workoutLogs: (memberId: number) => request<WorkoutLogs>(`/workouts/${memberId}/logs`),
   addWorkoutLog: (memberId: number, image: { mediaType: string; data: string }) => request<WorkoutLogs & { problem: string | null }>(`/workouts/${memberId}/logs`, json('POST', { image })),
   updateWorkoutLog: (memberId: number, id: number, change: { score?: string | null; notes?: string | null }) => request<WorkoutLogs>(`/workouts/${memberId}/logs/${id}`, json('PATCH', change)),

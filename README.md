@@ -32,6 +32,8 @@ Install it on a phone with *Share → Add to Home Screen*.
   grid). **Workouts from a photo** (Catarina's CrossFit plan from the coach): uploading the photo marks that day's
   workout, Claude reads the plan off it (warm-up / strength / WOD), the score can be added after; the photo is kept.
   After **3 days** with no workout (photo or program) a private Telegram nudge at 19:00, at most every other day.
+  A **progress calendar**: each day coloured by the daily goals met (water target, all supplements: green all, amber
+  some, red none), a dumbbell on workout days, the streak of all-green days; tap a day for its numbers.
   Everyone sees only their own Health tab. The Pixel Watch and the Renpho scale (Health Connect) come next.
 - **Blood pressure log** (per adult, turned on from their profile; only signed-in parents can see it): type the two
   numbers straight through, tap tags (forgot meds, after training…), save. The heart next to your picture opens it.
