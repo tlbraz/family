@@ -171,6 +171,10 @@ export async function bodyStats(db: Db, memberId: number, now = new Date()): Pro
   };
 }
 
+/** The night's sleep: the longest session ending between `from` (noon the day before) and `to` (that evening). */
+export const nightOf = <T extends { end: Date | null; value: number | null }>(sleeps: T[], from: Date, to: Date) =>
+  sleeps.filter((r) => r.end && r.end >= from && r.end < to).sort((a, b) => (b.value ?? 0) - (a.value ?? 0))[0];
+
 /** Steps, active calories and the night's sleep for a day (YYYY-MM-DD), resting heart rate and HRV (latest). */
 export async function watchDay(db: Db, memberId: number, day: string): Promise<WatchDay> {
   const from = parseDateKey(day);
@@ -182,7 +186,9 @@ export async function watchDay(db: Db, memberId: number, day: string): Promise<W
     db.select({ last: sql<Date | null>`max(${healthRecords.updatedAt})` }).from(healthRecords).where(eq(healthRecords.memberId, memberId)),
   ]);
   // The night that ended that day: the longest sleep session ending between noon the day before and that evening.
-  const night = sleeps.filter((r) => r.end && r.end >= addDays(from, -0.5) && r.end < addDays(from, 0.75)).sort((a, b) => (b.value ?? 0) - (a.value ?? 0))[0];
+  const noonBefore = new Date(from.getTime() - 12 * 3_600_000);
+  const evening = new Date(from.getTime() + 18 * 3_600_000);
+  const night = nightOf(sleeps, noonBefore, evening);
   let sleep: WatchDay['sleep'] = null;
   if (night?.value) {
     const stages = (Array.isArray(night.data?.stages) ? night.data!.stages : []) as { stage?: unknown; duration_seconds?: number }[];

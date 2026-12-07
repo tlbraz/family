@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bmiClass, fatClass } from '../../shared/fitness';
-import { importFromPhone, span } from './hc';
+import { importFromPhone, nightOf, span } from './hc';
 
 describe('Health Connect records', () => {
   it('reads when a record started and ended (sleep from its end and length)', () => {
@@ -8,6 +8,12 @@ describe('Health Connect records', () => {
     expect(span('weight', { kilograms: 80, time: '2026-12-07T07:30:00+00:00' })).toEqual({ start: new Date('2026-12-07T07:30:00Z'), end: null });
     expect(span('sleep', { session_end_time: '2026-12-07T07:00:00Z', duration_seconds: 8 * 3600 })).toEqual({ start: new Date('2026-12-06T23:00:00Z'), end: new Date('2026-12-07T07:00:00Z') });
     expect(span('weight', { kilograms: 80 })).toBeNull();
+  });
+
+  it("picks the night that ended that morning, the longest one", () => {
+    const n = (end: string, hours: number) => ({ end: new Date(end), value: hours * 3600 });
+    const from = new Date('2026-12-06T12:00:00Z'), to = new Date('2026-12-07T18:00:00Z');
+    expect(nightOf([n('2026-12-07T07:00:00Z', 7), n('2026-12-07T14:00:00Z', 0.5), n('2026-12-06T07:00:00Z', 8)], from, to)?.value).toBe(7 * 3600);
   });
 
   it('names BMI and body-fat ranges like the scale', () => {
