@@ -40,6 +40,8 @@ export async function fitnessDay(db: Db, memberId: number, day: string): Promise
     enabled: !!s,
     telegramId: s?.telegramId ?? null,
     waterTargetMl: s?.waterTargetMl ?? 2500,
+    heightCm: s?.heightCm ?? null,
+    sex: s?.sex ?? null,
     day,
     water: water.map((w) => ({ id: w.id, at: w.at.toISOString(), ml: w.ml })),
     weights: weightRows.map((w) => ({ id: w.id, at: w.at.toISOString(), kg: w.grams / 1000 })),
@@ -50,10 +52,11 @@ export async function fitnessDay(db: Db, memberId: number, day: string): Promise
   };
 }
 
-export async function setFitnessSettings(db: Db, memberId: number, change: { enabled: boolean; telegramId?: string | null; waterTargetMl?: number }) {
+export async function setFitnessSettings(db: Db, memberId: number, change: { enabled: boolean; telegramId?: string | null; waterTargetMl?: number; heightCm?: number | null; sex?: 'm' | 'f' | null }) {
   // Turning it off keeps everything; it comes back if it's turned on again.
   if (!change.enabled) return void (await db.delete(fitnessSettings).where(eq(fitnessSettings.memberId, memberId)));
-  const set = { ...(change.telegramId !== undefined ? { telegramId: change.telegramId } : {}), ...(change.waterTargetMl !== undefined ? { waterTargetMl: change.waterTargetMl } : {}) };
+  const { enabled: _on, ...rest } = change;
+  const set = Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined));
   await db.insert(fitnessSettings).values({ memberId, ...set }).onConflictDoUpdate({ target: fitnessSettings.memberId, set: Object.keys(set).length ? set : { memberId } });
 }
 

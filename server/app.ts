@@ -23,6 +23,7 @@ import { taskRoutes } from './routes/tasks';
 import { bpRoutes } from './routes/bp';
 import { fitnessRoutes } from './routes/fitness';
 import { workoutRoutes } from './routes/workouts';
+import { hcRoutes } from './routes/hc';
 import { billOverrides, saveBillOverrides } from './lib/alerts';
 import { accountIbans, cleanIban, saveIban } from './lib/ibans';
 import { bpSettingsOf } from './lib/bp';
@@ -81,6 +82,7 @@ export function createApp(db: Db, hooks: AppHooks = noop) {
   api.route('/bp', bpRoutes(db));
   api.route('/fitness', fitnessRoutes(db));
   api.route('/workouts', workoutRoutes(db));
+  api.route('/hc', hcRoutes(db));
   api.route('/upcoming', upcomingRoutes(db));
   api.route('/', eventRoutes(db, hooks));
 

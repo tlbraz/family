@@ -114,3 +114,31 @@
 .fit-slot { grid-template-columns: 70px 1fr; align-items: center; }
 .fit-slot .fit-time { padding-top: 0; }
 @media (prefers-reduced-motion: reduce) { .fit-wave path, .fit-cap.on { animation: none; } }
+
+/* From the phones: body (scale) and the watch. */
+.fit-weight { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.fit-delta { font-size: 0.85rem; font-weight: 800; color: var(--muted); }
+.fit-delta.down { color: var(--ok); }
+.fit-delta.up { color: #c97a1c; }
+.fit-chart.body { height: 80px; }
+.fit-chart.body polyline { stroke: #3b82c4; }
+.fit-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.fit-tile { display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 14px; background: var(--soft); }
+.fit-tile b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.fit-tile b small { font-size: 0.75rem; color: var(--muted); font-weight: 700; }
+.fit-tag { align-self: flex-start; margin-top: 2px; padding: 1px 8px; border-radius: 8px; font-size: 0.7rem; font-weight: 800; }
+.fit-tag.good { background: color-mix(in srgb, var(--ok) 20%, var(--card)); color: var(--ok); }
+.fit-tag.okay { background: color-mix(in srgb, #3b82c4 18%, var(--card)); color: #3b82c4; }
+.fit-tag.warn { background: #fdeccd; color: #9a5b00; }
+.fit-tag.bad { background: color-mix(in srgb, #c2413b 20%, var(--card)); color: #c2413b; }
+.fit-sleep { display: flex; flex-direction: column; gap: 6px; }
+.fit-sleep-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; gap: 2px; }
+.fit-sleep-bar .deep { background: #3730a3; }
+.fit-sleep-bar .rem { background: #8b5cf6; }
+.fit-sleep-bar .light { background: #93c5fd; }
+.fit-sleep-bar .awake { background: #f59e0b; }
+.fit-sync { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.fit-sync h4 { margin: 6px 0 0; }
+.fit-copy { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 100%; }
+.fit-copy code { font-size: 0.8rem; padding: 4px 8px; border-radius: 8px; background: var(--soft); overflow-wrap: anywhere; }
+.wl-watch { display: block; color: var(--muted); font-weight: 600; }

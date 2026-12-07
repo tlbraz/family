@@ -3,6 +3,7 @@ import { nextWorkout, PROGRAM, programWorkout, videoWorkout, type ProgramWorkout
 import type { Db } from '../db';
 import { liftSets, workoutPlans, workouts } from '../schema';
 import { jellyfinEnabled, jellyfinFetch, jellyfinLink } from './arr';
+import { watchForWorkout } from './hc';
 
 // Workouts on the Health tab (for now: LIIFT MORE). The program is a sequence: the plan points at the workout up
 // next and moves on when one is done or skipped, whatever the date; any workout can be picked as the next one.
@@ -80,10 +81,10 @@ export async function workoutState(db: Db, memberId: number, today: string): Pro
   return {
     plan: { program: plan.program, start: plan.start },
     current,
-    doneToday: rows.filter((r) => r.day === today && r.doneAt).map((r) => {
+    doneToday: await Promise.all(rows.filter((r) => r.day === today && r.doneAt).map(async (r) => {
       const p = programWorkout(r.week, r.dayOfWeek)!;
-      return { week: p.week, day: p.day, title: p.title, hiit: p.hiit };
-    }),
+      return { week: p.week, day: p.day, title: p.title, hiit: p.hiit, watch: await watchForWorkout(db, memberId, { doneAt: r.doneAt, day: r.day }).catch(() => null) };
+    })),
     program: PROGRAM.map((p) => {
       const r = rowAt(p);
       return { week: p.week, day: p.day, title: p.title, hiit: p.hiit, done: r?.doneAt ? r.day : null, skipped: !!r?.skipped && !r.doneAt, current: !!w && p.week === w.week && p.day === w.day };

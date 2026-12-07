@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { GROUP_NAMES, type MuscleGroup, type WorkoutState } from '../../../shared/liift';
 import { api } from '../api';
+import { watchLine } from './Body';
 import { Icon } from './Icon';
 import { Sheet } from './Sheet';
 import './Workout.css';
@@ -46,7 +47,7 @@ export function WorkoutCard({ memberId, refreshKey }: { memberId: number; refres
     <section className="card fit-card wo">
       {state.doneToday.map((d) => (
         <p key={`${d.week}-${d.day}`} className="wo-today small">
-          <Icon name="check" size={16} stroke={3} /> Done today: <b>{d.title}</b> ({kind(d.hiit)})
+          <Icon name="check" size={16} stroke={3} /> Done today: <b>{d.title}</b> ({kind(d.hiit)}){d.watch && <span className="muted"> · ⌚ {watchLine(d.watch)}</span>}
           <button className="link small" disabled={busy} onClick={() => act(api.finishWorkout(memberId, d.week, d.day, 'undo'))}>Undo</button>
         </p>
       ))}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { WorkoutLog, WorkoutLogs } from '../../../shared/fitness';
 import { api } from '../api';
 import { dateKey } from '../dates';
+import { watchLine } from './Body';
 import { photoToBase64 } from './EventSheet';
 import { Icon } from './Icon';
 import './Workout.css';
@@ -86,7 +87,10 @@ function LogRow({ memberId, log, open, onToggle, onScore, onDelete }: { memberId
     <li className={open ? 'open' : ''}>
       <button className="wl-row" aria-expanded={open} onClick={onToggle}>
         <span className="wl-day">{dayLabel(log.day)}</span>
-        <span className="wl-title">{log.title}{log.score && <span className="muted small"> · {log.score}</span>}</span>
+        <span className="wl-title">
+          {log.title}{log.score && <span className="muted small"> · {log.score}</span>}
+          {log.watch && <span className="wl-watch small">⌚ {watchLine(log.watch)}</span>}
+        </span>
         <Icon name={open ? 'up' : 'down'} size={14} />
       </button>
       {open && (

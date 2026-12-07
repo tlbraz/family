@@ -28,6 +28,8 @@ export interface FitnessDay {
   enabled: boolean;
   telegramId: string | null; // their private chat with the bot: reminders and logging by message
   waterTargetMl: number;
+  heightCm: number | null;
+  sex: 'm' | 'f' | null; // for the body-fat ranges
   day: string; // YYYY-MM-DD
   water: WaterEntry[]; // that day, oldest first
   weights: WeightEntry[]; // the last 120 days, oldest first
@@ -96,6 +98,7 @@ export interface WorkoutLog {
   score: string | null;
   notes: string | null;
   hasPhoto: boolean;
+  watch?: WorkoutWatch | null; // what the watch recorded that day
 }
 
 export interface WorkoutLogs {
@@ -127,4 +130,56 @@ export function dayStatus(d: Pick<ProgressDay, 'water' | 'supplements'>, target:
   const goals = [d.water >= target, ...(d.supplements.planned ? [d.supplements.taken >= d.supplements.planned] : [])];
   const met = goals.filter(Boolean).length;
   return met === goals.length ? 'all' : met ? 'some' : 'missed';
+}
+
+/** The latest weigh-in from the scale (Health Connect), Renpho style, and the weight over time. */
+export interface BodyStats {
+  at: string; // the weigh-in
+  weightKg: number;
+  bmi: number | null;
+  bodyFatPct: number | null;
+  fatKg: number | null;
+  leanKg: number | null;
+  boneKg: number | null;
+  bmrKcal: number | null;
+  change30: number | null; // kg against about 30 days before
+  heightCm: number | null;
+  sex: 'm' | 'f' | null;
+  history: { at: string; kg: number; fat: number | null }[]; // the last 120 days, oldest first
+}
+
+/** A day from the watch (Health Connect). */
+export interface WatchDay {
+  steps: number | null;
+  activeKcal: number | null;
+  sleep: { minutes: number; deep: number; rem: number; light: number; awake: number; end: string } | null; // the night that ended that day
+  restingHr: number | null;
+  hrv: number | null;
+  lastSync: string | null; // the last time the phone sent anything
+}
+
+/** What the watch recorded during a workout. */
+export interface WorkoutWatch {
+  minutes: number;
+  avgHr: number | null;
+  maxHr: number | null;
+  kcal: number | null;
+}
+
+/** Phone sync (Health Connect → HC Webhook app → /api/hc). */
+export interface HcStatus {
+  url: string;
+  header: string;
+  key: string | null;
+  lastSync: string | null;
+  records: number;
+}
+
+/** BMI category, and the body-fat range (ACE) for men or women. */
+export function bmiClass(bmi: number): 'low' | 'ok' | 'high' | 'very high' {
+  return bmi < 18.5 ? 'low' : bmi < 25 ? 'ok' : bmi < 30 ? 'high' : 'very high';
+}
+export function fatClass(pct: number, sex: 'm' | 'f'): 'low' | 'athletic' | 'fit' | 'average' | 'high' {
+  const [a, b, c, d] = sex === 'm' ? [6, 14, 18, 25] : [14, 21, 25, 32];
+  return pct < a ? 'low' : pct < b ? 'athletic' : pct < c ? 'fit' : pct < d ? 'average' : 'high';
 }

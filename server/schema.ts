@@ -1,4 +1,4 @@
-import { boolean, date, index, integer, jsonb, pgTable, primaryKey, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { boolean, date, doublePrecision, index, integer, jsonb, pgTable, primaryKey, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import type { BringItem, DocumentKind, EventType, Role } from '../shared/types';
 
 // Fridge notes: short messages for the whole family.
@@ -169,6 +169,9 @@ export const fitnessSettings = pgTable('fitness_settings', {
     .references(() => members.id, { onDelete: 'cascade' }),
   telegramId: text('telegram_id'),
   waterTargetMl: integer('water_target_ml').notNull().default(2500),
+  hcKey: text('hc_key').unique(), // the phone's key for /api/hc (Health Connect sync)
+  heightCm: integer('height_cm'), // for BMI when the scale doesn't send a height
+  sex: text('sex').$type<'m' | 'f'>(), // body-fat ranges
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });
 
@@ -299,4 +302,25 @@ export const workoutLogs = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [index('workout_logs_member_day_idx').on(t.memberId, t.day)],
+);
+
+// What the phones send from Health Connect (Pixel Watch via Fitbit, Renpho scale…): one row per record, keyed by
+// Health Connect's own id so a resend or an edit replaces it. value is the main number (see server/lib/hc.ts).
+export const healthRecords = pgTable(
+  'health_records',
+  {
+    id: serial('id').primaryKey(),
+    memberId: integer('member_id')
+      .notNull()
+      .references(() => members.id, { onDelete: 'cascade' }),
+    type: text('type').notNull(),
+    hcId: text('hc_id').notNull(),
+    start: timestamp('start', { withTimezone: true }).notNull(),
+    end: timestamp('end', { withTimezone: true }),
+    value: doublePrecision('value'),
+    data: jsonb('data').$type<Record<string, unknown>>(),
+    source: text('source'),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex('health_records_member_type_id_idx').on(t.memberId, t.type, t.hcId), index('health_records_member_type_start_idx').on(t.memberId, t.type, t.start)],
 );

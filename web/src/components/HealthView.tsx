@@ -4,6 +4,7 @@ import type { WorkoutState } from '../../../shared/liift';
 import type { Member } from '../../../shared/types';
 import { api, type TelegramStatus } from '../api';
 import { dateKey, timeOf } from '../dates';
+import { BodyCard, PhoneSync, WatchCard } from './Body';
 import { Icon } from './Icon';
 import { ProgressCalendar } from './Progress';
 import { Sheet } from './Sheet';
@@ -90,6 +91,8 @@ export function HealthView({ me, telegramOn }: { me: Member; telegramOn: boolean
           </button>
           <WaterCard day={day} onAdd={(ml) => act(api.addWater(who, ml))} onRemove={(id) => act(api.deleteFitnessEntry(who, 'water', id))} />
           <SupplementsCard day={day} onTick={(s, time, taken) => act(api.markTaken(who, { day: day.day, time, taken, ids: [s.id] }))} />
+          <WatchCard memberId={who} day={day.day} refreshKey={workoutsKey} />
+          <BodyCard memberId={who} refreshKey={workoutsKey} />
           <ProgressCalendar memberId={who} refreshKey={`${day.water.length}-${JSON.stringify(day.supplements.map((s) => s.taken))}-${workoutsKey}`} />
           <PlanCard day={day} memberId={who} telegramOn={telegramOn} onChange={act} onWorkouts={() => setWorkoutsKey((k) => k + 1)} />
         </>
@@ -346,6 +349,26 @@ function PlanCard({ day, memberId, telegramOn, onChange, onWorkouts }: { day: Fi
           ) : (
             <button className="chip" onClick={() => setEditing('new')}><Icon name="plus" size={16} /> Supplement</button>
           )}
+
+          <h3 className="sheet-sub">Watch & scale (Health Connect)</h3>
+          <PhoneSync memberId={memberId} onImported={onWorkouts} />
+          <div className="when">
+            <label>
+              <span>Height (cm, for the BMI)</span>
+              <input defaultValue={day.heightCm ?? ''} inputMode="numeric" placeholder="178" onBlur={(e) => {
+                const cm = Number(e.target.value) || null;
+                if (cm !== day.heightCm && (cm === null || (cm >= 100 && cm <= 230))) onChange(api.fitnessSettings(memberId, { enabled: true, heightCm: cm }));
+              }} />
+            </label>
+            <label>
+              <span>Body-fat ranges for</span>
+              <select value={day.sex ?? ''} onChange={(e) => onChange(api.fitnessSettings(memberId, { enabled: true, sex: (e.target.value || null) as 'm' | 'f' | null }))}>
+                <option value="">—</option>
+                <option value="m">Men</option>
+                <option value="f">Women</option>
+              </select>
+            </label>
+          </div>
 
           <h3 className="sheet-sub">Water</h3>
           <label className="stacked">

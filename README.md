@@ -35,7 +35,14 @@ Install it on a phone with *Share → Add to Home Screen*.
   After **3 days** with no workout (photo or program) a private Telegram nudge at 19:00, at most every other day.
   A **progress calendar**: each day coloured by the daily goals met (water target, all supplements: green all, amber
   some, red none), a dumbbell on workout days, the streak of all-green days; tap a day for its numbers.
-  Everyone sees only their own Health tab. The Pixel Watch and the Renpho scale (Health Connect) come next.
+  Everyone sees only their own Health tab. **Watch & scale** (Pixel Watch via Fitbit, Renpho): the phone's Health
+  Connect data comes in through the **HC Webhook** app (Play Store) posting to `POST /api/hc` with the person's key in
+  `X-Family-Key` (made under Plan & settings); records are stored once by Health Connect id (edits replace, deletions
+  remove). The app only pushes the last 48 h: older history is read once from its local server on the home Wi-Fi
+  (`http://<phone>:8787/?days=N`, Plan & settings → Import). Shown: **Body** (latest weigh-in, Renpho-style tiles:
+  BMI, body fat with ACE ranges, fat/lean/bone mass, BMR; weight over 120 days) and **From the watch** (steps, active
+  kcal, resting HR, HRV, last night's sleep with stages); workouts get the watch's minutes / avg HR / kcal (the session
+  ending near "Done", or the photo's day).
 - **Blood pressure log** (per adult, turned on from their profile; only signed-in parents can see it): type the two
   numbers straight through, tap tags (forgot meds, after training…), save. The heart next to your picture opens it.
   Or message the bot privately: `128/82 after training` (`undo` removes it). "Open report" gives a printable page for

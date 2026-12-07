@@ -3,6 +3,7 @@ import type { WorkoutLog, WorkoutLogs } from '../../shared/fitness';
 import type { Db } from '../db';
 import { fitnessSettings, settings, workoutLogs, workouts } from '../schema';
 import { readWorkout, type ImageInput } from './ai';
+import { watchForWorkout } from './hc';
 import { sendTelegram } from './telegram';
 import { addDays, dateKey, parseDateKey } from './time';
 
@@ -27,7 +28,8 @@ export async function listWorkoutLogs(db: Db, memberId: number, today: string): 
   const monday = dateKey(addDays(t, -((t.getDay() + 6) % 7)));
   const done = await db.select({ day: workouts.day }).from(workouts).where(and(eq(workouts.memberId, memberId), isNotNull(workouts.doneAt)));
   const days = new Set([...rows.map((r) => r.day), ...done.map((d) => d.day)].filter((d) => d >= monday && d <= today));
-  return { logs: rows.map(toLog), lastWorkout: await lastWorkoutDay(db, memberId), thisWeek: days.size };
+  const logs = await Promise.all(rows.map(async (r, i) => ({ ...toLog(r), watch: i < 10 ? await watchForWorkout(db, memberId, { day: r.day }).catch(() => null) : null })));
+  return { logs, lastWorkout: await lastWorkoutDay(db, memberId), thisWeek: days.size };
 }
 
 /**

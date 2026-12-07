@@ -10,7 +10,7 @@ export interface GoogleStatus {
 }
 
 import type { BpInput, BpLog, BpReading } from '../../shared/bp';
-import type { FitnessDay, ProgressMonth, SupplementInput, WorkoutLogs } from '../../shared/fitness';
+import type { BodyStats, FitnessDay, HcStatus, ProgressMonth, SupplementInput, WatchDay, WorkoutLogs } from '../../shared/fitness';
 import type { WorkoutState } from '../../shared/liift';
 
 export interface TelegramStatus {
@@ -83,7 +83,12 @@ export const api = {
   deleteBp: (memberId: number, id: number) => request<void>(`/bp/${memberId}/readings/${id}`, json('DELETE')),
   bpReportUrl: (memberId: number, from: string, to: string) => `/api/bp/${memberId}/report?from=${from}&to=${to}`,
   fitness: (memberId: number, day?: string) => request<FitnessDay>(`/fitness/${memberId}${day ? `?day=${day}` : ''}`),
-  fitnessSettings: (memberId: number, s: { enabled: boolean; telegramId?: string | null; waterTargetMl?: number }) => request<FitnessDay>(`/fitness/${memberId}/settings`, json('PUT', s)),
+  body: (memberId: number) => request<BodyStats | null>(`/fitness/${memberId}/body`),
+  watchDay: (memberId: number, day?: string) => request<WatchDay>(`/fitness/${memberId}/watch${day ? `?day=${day}` : ''}`),
+  hcStatus: (memberId: number) => request<HcStatus>(`/fitness/${memberId}/hc`),
+  newHcKey: (memberId: number) => request<HcStatus>(`/fitness/${memberId}/hc/key`, json('POST')),
+  hcImport: (memberId: number, address: string, days: number) => request<{ stored: number; removed: number; status: HcStatus }>(`/fitness/${memberId}/hc/import`, json('POST', { address, days })),
+  fitnessSettings: (memberId: number, s: { enabled: boolean; telegramId?: string | null; waterTargetMl?: number; heightCm?: number | null; sex?: 'm' | 'f' | null }) => request<FitnessDay>(`/fitness/${memberId}/settings`, json('PUT', s)),
   addWater: (memberId: number, ml: number) => request<FitnessDay>(`/fitness/${memberId}/water`, json('POST', { ml })),
   addWeight: (memberId: number, kg: number, at?: string) => request<FitnessDay>(`/fitness/${memberId}/weight`, json('POST', { kg, at })),
   deleteFitnessEntry: (memberId: number, kind: 'water' | 'weight', id: number) => request<void>(`/fitness/${memberId}/${kind}/${id}`, json('DELETE')),

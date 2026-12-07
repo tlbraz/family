@@ -156,7 +156,7 @@ export interface WorkoutState {
     last: Record<string, { day: string; kg: (number | null)[] }>; // exercise → the previous time it was done
     doneAt: string | null;
   }) | null;
-  doneToday: { week: number; day: number; title: string; hiit: boolean }[];
+  doneToday: { week: number; day: number; title: string; hiit: boolean; watch?: import('./fitness').WorkoutWatch | null }[];
   program: { week: number; day: number; title: string; hiit: boolean; done: string | null; skipped: boolean; current: boolean }[];
   finished: boolean; // all 40 done or skipped
 }
