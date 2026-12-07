@@ -4,6 +4,7 @@ import type { Member } from '../../../shared/types';
 import { api, type TelegramStatus } from '../api';
 import { dateKey, timeOf } from '../dates';
 import { Icon } from './Icon';
+import { WorkoutCard } from './Workout';
 import './Health.css';
 
 // The Health tab, step 1: today's water, supplements and weight, per adult; the plan and Telegram underneath.
@@ -21,6 +22,7 @@ export function HealthView({ members, me, telegramOn }: { members: Member[]; me:
   const [who, setWho] = useState(me.id);
   const [day, setDay] = useState<FitnessDay | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [workoutsKey, setWorkoutsKey] = useState(0);
   const person = adults.find((m) => m.id === who) ?? me;
 
   const load = useCallback(() => {
@@ -65,10 +67,11 @@ export function HealthView({ members, me, telegramOn }: { members: Member[]; me:
       )}
       {day?.enabled && (
         <>
+          <WorkoutCard memberId={who} refreshKey={workoutsKey} />
           <WaterCard day={day} onAdd={(ml) => act(api.addWater(who, ml))} onRemove={(id) => act(api.deleteFitnessEntry(who, 'water', id))} />
           <SupplementsCard day={day} onTick={(s, time, taken) => act(api.markTaken(who, { day: day.day, time, taken, ids: [s.id] }))} />
           <WeightCard weights={day.weights} onAdd={(n) => act(api.addWeight(who, n))} onRemove={(id) => act(api.deleteFitnessEntry(who, 'weight', id))} />
-          <PlanCard day={day} memberId={who} telegramOn={telegramOn} onChange={act} />
+          <PlanCard day={day} memberId={who} telegramOn={telegramOn} onChange={act} onWorkouts={() => setWorkoutsKey((k) => k + 1)} />
         </>
       )}
     </div>
@@ -271,7 +274,28 @@ function SupplementForm({ initial, onSave, onCancel }: { initial: SupplementInpu
   );
 }
 
-function PlanCard({ day, memberId, telegramOn, onChange }: { day: FitnessDay; memberId: number; telegramOn: boolean; onChange: (p: Promise<FitnessDay | void>) => void }) {
+/** Start or stop following LIIFT MORE (from workout 1; what was logged is kept). */
+function ProgramToggle({ memberId, onChanged }: { memberId: number; onChanged: () => void }) {
+  const [on, setOn] = useState<boolean | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => void api.workouts(memberId).then((s) => setOn(!!s.plan)).catch(() => setOn(null)), [memberId]);
+  if (on === null) return null;
+  const set = (start: string | null) =>
+    api.workoutPlan(memberId, start).then((s) => { setOn(!!s.plan); onChanged(); }).catch((e: Error) => setError(e.message));
+  return (
+    <div className="fit-program">
+      <span><b>LIIFT MORE</b> <span className="muted small">{on ? '· following it' : '· 8 weeks, 40 workouts, at your own pace'}</span></span>
+      {on ? (
+        <button className="danger-link small" onClick={() => confirm('Stop following LIIFT MORE? What you logged is kept.') && set(null)}>Stop</button>
+      ) : (
+        <button className="chip" onClick={() => set(dateKey(new Date()))}>Start</button>
+      )}
+      {error && <p className="error small">{error}</p>}
+    </div>
+  );
+}
+
+function PlanCard({ day, memberId, telegramOn, onChange, onWorkouts }: { day: FitnessDay; memberId: number; telegramOn: boolean; onChange: (p: Promise<FitnessDay | void>) => void; onWorkouts: () => void }) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<number | 'new' | null>(null);
   const [target, setTarget] = useState(String(day.waterTargetMl / 1000));
@@ -299,6 +323,9 @@ function PlanCard({ day, memberId, telegramOn, onChange }: { day: FitnessDay; me
       </button>
       {open && (
         <div className="fit-plan">
+          <h3 className="sheet-sub">Workouts</h3>
+          <ProgramToggle memberId={memberId} onChanged={onWorkouts} />
+
           <h3 className="sheet-sub">Supplements</h3>
           <ul className="fit-list">
             {day.supplements.map((s) =>

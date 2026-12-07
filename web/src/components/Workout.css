@@ -1,0 +1,32 @@
+/* LIIFT MORE on the Health tab. */
+.wo-title { margin: -4px 0 0; font-size: 1.35rem; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.wo-kind { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em; padding: 3px 8px; border-radius: 8px; background: var(--soft); color: var(--muted); }
+.wo-kind.hiit { background: #fde8d4; color: #a4501a; }
+@media (prefers-color-scheme: dark) { .wo-kind.hiit { background: #4a2e18; color: #f3b27a; } }
+.wo-today { display: flex; align-items: center; gap: 6px; margin: 0; padding: 8px 10px; border-radius: 12px; background: var(--soft); }
+.wo-today svg { color: var(--ok); }
+.wo-today .link { margin-left: auto; }
+.wo-finished { margin: 0; }
+.wo-video { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.wo-exercises { display: flex; flex-direction: column; gap: 6px; }
+.wo-group .sheet-sub { margin-top: 6px; }
+.wo-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+.wo-name { flex: 1; min-width: 0; display: flex; flex-direction: column; font-weight: 700; font-size: 0.92rem; }
+.wo-name .muted { font-weight: 600; }
+.wo-sets { display: flex; gap: 6px; flex: none; }
+.wo-sets input { width: 50px; min-height: 40px; padding: 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
+.wo-sets input::placeholder { color: var(--muted); font-weight: 600; opacity: 0.7; }
+.wo-actions { flex-wrap: wrap; }
+
+.wo-grid { display: flex; flex-direction: column; gap: 6px; }
+.wo-week { display: grid; grid-template-columns: 28px repeat(5, minmax(0, 1fr)); gap: 4px; align-items: stretch; }
+.wo-week-n { align-self: center; font-weight: 800; font-size: 0.8rem; color: var(--muted); }
+.wo-cell { display: flex; flex-direction: column; gap: 2px; padding: 6px 4px; min-height: 54px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.wo-cell-title { font-size: 0.68rem; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.wo-cell-status { font-size: 0.62rem; color: var(--muted); font-weight: 700; margin-top: auto; }
+.wo-cell.hiit .wo-cell-status { color: #a4501a; }
+.wo-cell.done { background: color-mix(in srgb, var(--ok) 16%, var(--card)); border-color: transparent; }
+.wo-cell.done .wo-cell-status { color: var(--ok); }
+.wo-cell.skipped { opacity: 0.55; border-style: dashed; }
+.wo-cell.current { border: 2px solid var(--ink); }

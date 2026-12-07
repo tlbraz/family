@@ -1,4 +1,4 @@
-import { boolean, date, index, integer, jsonb, pgTable, primaryKey, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, date, index, integer, jsonb, pgTable, primaryKey, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import type { BringItem, DocumentKind, EventType, Role } from '../shared/types';
 
 // Fridge notes: short messages for the whole family.
@@ -229,4 +229,52 @@ export const supplementDoses = pgTable(
     source: text('source').$type<'app' | 'telegram'>().notNull().default('app'),
   },
   (t) => [primaryKey({ columns: [t.supplementId, t.day, t.time] })],
+);
+
+// Workouts (Health tab). A plan is a program someone follows (for now: LIIFT MORE) and where they are in it: the
+// workout up next (week, day). It moves on when one is done or skipped, and can be set to any of them.
+export const workoutPlans = pgTable('workout_plans', {
+  memberId: integer('member_id')
+    .primaryKey()
+    .references(() => members.id, { onDelete: 'cascade' }),
+  program: text('program').$type<'liift-more'>().notNull(),
+  start: date('start').notNull(),
+  week: integer('week').notNull().default(1),
+  day: integer('day').notNull().default(1),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+// One row per program workout someone did, skipped or logged weights for; `day` is the date they did it.
+export const workouts = pgTable(
+  'workouts',
+  {
+    id: serial('id').primaryKey(),
+    memberId: integer('member_id')
+      .notNull()
+      .references(() => members.id, { onDelete: 'cascade' }),
+    program: text('program').notNull(), // 'liift-more'
+    week: integer('week').notNull(),
+    dayOfWeek: integer('day_of_week').notNull(),
+    title: text('title').notNull(),
+    day: date('day').notNull(),
+    doneAt: timestamp('done_at', { withTimezone: true }),
+    skipped: boolean('skipped').notNull().default(false),
+    notes: text('notes'),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex('workouts_member_program_slot_idx').on(t.memberId, t.program, t.week, t.dayOfWeek), index('workouts_member_day_idx').on(t.memberId, t.day)],
+);
+
+// The weight lifted per exercise and set (the program's tracker).
+export const liftSets = pgTable(
+  'lift_sets',
+  {
+    workoutId: integer('workout_id')
+      .notNull()
+      .references(() => workouts.id, { onDelete: 'cascade' }),
+    exercise: text('exercise').notNull(),
+    set: integer('set').notNull(),
+    grams: integer('grams').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.workoutId, t.exercise, t.set] })],
 );

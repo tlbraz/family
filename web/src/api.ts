@@ -11,6 +11,7 @@ export interface GoogleStatus {
 
 import type { BpInput, BpLog, BpReading } from '../../shared/bp';
 import type { FitnessDay, SupplementInput } from '../../shared/fitness';
+import type { WorkoutState } from '../../shared/liift';
 
 export interface TelegramStatus {
   bot: string | null;
@@ -89,6 +90,13 @@ export const api = {
   saveSupplement: (memberId: number, input: SupplementInput, id?: number) =>
     request<FitnessDay>(`/fitness/${memberId}/supplements${id ? `/${id}` : ''}`, json(id ? 'PUT' : 'POST', input)),
   stopSupplement: (memberId: number, id: number) => request<FitnessDay>(`/fitness/${memberId}/supplements/${id}`, json('DELETE')),
+  workouts: (memberId: number) => request<WorkoutState>(`/workouts/${memberId}`),
+  workoutPlan: (memberId: number, start: string | null) => request<WorkoutState>(`/workouts/${memberId}/plan`, json('PUT', { start })),
+  pickWorkout: (memberId: number, week: number, day: number) => request<WorkoutState>(`/workouts/${memberId}/pick`, json('POST', { week, day })),
+  saveSets: (memberId: number, week: number, day: number, sets: Record<string, (number | null)[]>) => request<WorkoutState>(`/workouts/${memberId}/sets`, json('PUT', { week, day, sets })),
+  finishWorkout: (memberId: number, week: number, day: number, how: 'done' | 'skipped' | 'undo') => request<WorkoutState>(`/workouts/${memberId}/finish`, json('POST', { week, day, how })),
+  workoutPlayers: (memberId: number) => request<{ id: string; name: string }[]>(`/workouts/${memberId}/players`),
+  playWorkout: (memberId: number, week: number, day: number, session: string) => request<{ ok: true }>(`/workouts/${memberId}/play`, json('POST', { week, day, session })),
   markTaken: (memberId: number, t: { day: string; time: string; taken: boolean; ids: number[] }) => request<FitnessDay>(`/fitness/${memberId}/taken`, json('POST', t)),
 
   telegram: () => request<TelegramStatus>('/telegram'),

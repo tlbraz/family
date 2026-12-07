@@ -25,7 +25,11 @@ Install it on a phone with *Share → Add to Home Screen*.
   default 2.5 L), **supplements** (name, dose, times, note) ticked off per time, and **weight** with a 7-day average
   line. With their own chat with the bot picked under Plan & settings: a private Telegram message at each supplement
   time with a **Taken** button, and logging by message — `82.4` (weight), `água 500` / `água` (a 250 ml glass),
-  `undo`. Workouts (LIFT More), the Pixel Watch (Health Connect) and the smart scale come next.
+  `undo`. **Workouts: LIIFT MORE** (started under Plan & settings) as a sequence of its 40 workouts, not dates: the card
+  shows the one up next (skip a day and it waits, train every day and it moves on), **Play** / **On the TV** from the
+  Jellyfin library *Workouts* (`\\media.lan\fitness`, files named `Week N Day M - …`), the weight per set for that
+  week's exercises (the program's tracker; last time's next to each), **Done** / **Skip** / **Pick another** (the 8 × 5
+  grid). The Pixel Watch and the Renpho scale (Health Connect) come next.
 - **Blood pressure log** (per adult, turned on from their profile; only signed-in parents can see it): type the two
   numbers straight through, tap tags (forgot meds, after training…), save. The heart next to your picture opens it.
   Or message the bot privately: `128/82 after training` (`undo` removes it). "Open report" gives a printable page for
