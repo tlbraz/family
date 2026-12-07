@@ -10,7 +10,7 @@ export interface GoogleStatus {
 }
 
 import type { BpInput, BpLog, BpReading } from '../../shared/bp';
-import type { FitnessDay, SupplementInput } from '../../shared/fitness';
+import type { FitnessDay, SupplementInput, WorkoutLogs } from '../../shared/fitness';
 import type { WorkoutState } from '../../shared/liift';
 
 export interface TelegramStatus {
@@ -95,6 +95,11 @@ export const api = {
   pickWorkout: (memberId: number, week: number, day: number) => request<WorkoutState>(`/workouts/${memberId}/pick`, json('POST', { week, day })),
   saveSets: (memberId: number, week: number, day: number, sets: Record<string, (number | null)[]>) => request<WorkoutState>(`/workouts/${memberId}/sets`, json('PUT', { week, day, sets })),
   finishWorkout: (memberId: number, week: number, day: number, how: 'done' | 'skipped' | 'undo') => request<WorkoutState>(`/workouts/${memberId}/finish`, json('POST', { week, day, how })),
+  workoutLogs: (memberId: number) => request<WorkoutLogs>(`/workouts/${memberId}/logs`),
+  addWorkoutLog: (memberId: number, image: { mediaType: string; data: string }) => request<WorkoutLogs & { problem: string | null }>(`/workouts/${memberId}/logs`, json('POST', { image })),
+  updateWorkoutLog: (memberId: number, id: number, change: { score?: string | null; notes?: string | null }) => request<WorkoutLogs>(`/workouts/${memberId}/logs/${id}`, json('PATCH', change)),
+  deleteWorkoutLog: (memberId: number, id: number) => request<WorkoutLogs>(`/workouts/${memberId}/logs/${id}`, json('DELETE')),
+  workoutPhotoUrl: (memberId: number, id: number) => `/api/workouts/${memberId}/logs/${id}/photo`,
   workoutPlayers: (memberId: number) => request<{ id: string; name: string }[]>(`/workouts/${memberId}/players`),
   playWorkout: (memberId: number, week: number, day: number, session: string) => request<{ ok: true }>(`/workouts/${memberId}/play`, json('POST', { week, day, session })),
   markTaken: (memberId: number, t: { day: string; time: string; taken: boolean; ids: number[] }) => request<FitnessDay>(`/fitness/${memberId}/taken`, json('POST', t)),

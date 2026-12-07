@@ -12,6 +12,7 @@ import { runValuations } from './lib/valuations';
 import { runWantedSearch } from './lib/arr';
 import { bpFromTelegram } from './lib/bp';
 import { fitnessFromTelegram, fitnessHelp, runSupplementReminders, supplementTap } from './lib/fitness';
+import { runWorkoutNudges } from './lib/workout-logs';
 import { loadTelegramChats, pollTelegram } from './lib/telegram';
 import { seed } from './seed';
 
@@ -75,6 +76,7 @@ const timers = [
   setInterval(() => void syncRound(db), 2 * 60_000),
   setInterval(() => void runReminders(db).catch(logErr('reminders')), 60_000),
   setInterval(() => void runSupplementReminders(db).catch(logErr('supplement reminders')), 60_000),
+  setInterval(() => void runWorkoutNudges(db).catch(logErr('workout nudges')), 60_000),
   setInterval(() => void runDocumentAlerts(db).catch(logErr('document alerts')), 60_000),
   setInterval(() => void afterMoney(runMoney()), 20 * 60_000),
   // Wanted films that are out but still missing: Radarr searches for them once a day.

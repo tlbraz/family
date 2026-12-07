@@ -85,3 +85,21 @@ export function normaliseTime(s: string): string | null {
   const t = `${m[1]!.padStart(2, '0')}:${m[2] ?? '00'}`;
   return minutesOf(t) === null ? null : t;
 }
+
+/** A workout logged from a photo of the plan (e.g. the CrossFit coach's): uploading it marks the day's workout. */
+export interface WorkoutLog {
+  id: number;
+  day: string; // YYYY-MM-DD, the day it was done (uploaded)
+  title: string;
+  planDate: string | null; // the date written on the plan
+  sections: { name: string; lines: string[] }[];
+  score: string | null;
+  notes: string | null;
+  hasPhoto: boolean;
+}
+
+export interface WorkoutLogs {
+  logs: WorkoutLog[]; // newest first
+  lastWorkout: string | null; // the last day with any workout (photo or program)
+  thisWeek: number; // workout days since Monday
+}

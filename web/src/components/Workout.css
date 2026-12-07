@@ -30,3 +30,17 @@
 .wo-cell.done .wo-cell-status { color: var(--ok); }
 .wo-cell.skipped { opacity: 0.55; border-style: dashed; }
 .wo-cell.current { border: 2px solid var(--ink); }
+
+/* Workouts from a photo of the plan. */
+.wl-add { align-self: flex-start; }
+.wl-late { color: #c2413b; }
+.wl-list { list-style: none; margin: 0; padding: 0; }
+.wl-list li { border-top: 1px solid var(--line); }
+.wl-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.wl-day { flex: none; width: 86px; font-size: 0.82rem; font-weight: 800; color: var(--muted); }
+.wl-title { flex: 1; min-width: 0; font-weight: 700; }
+.wl-body { display: flex; flex-direction: column; gap: 8px; padding: 0 0 10px 96px; }
+.wl-section { display: flex; flex-direction: column; }
+.wl-tools { display: flex; align-items: flex-end; gap: 8px; }
+.wl-score { flex: 1; }
+@media (max-width: 420px) { .wl-body { padding-left: 0; } }

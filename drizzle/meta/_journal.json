@@ -78,6 +78,13 @@
       "when": 1796663488619,
       "tag": "0010_workouts",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796664139230,
+      "tag": "0011_workout_logs",
+      "breakpoints": true
     }
   ]
 }

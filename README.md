@@ -29,7 +29,10 @@ Install it on a phone with *Share → Add to Home Screen*.
   shows the one up next (skip a day and it waits, train every day and it moves on), **Play** / **On the TV** from the
   Jellyfin library *Workouts* (`\\media.lan\fitness`, files named `Week N Day M - …`), the weight per set for that
   week's exercises (the program's tracker; last time's next to each), **Done** / **Skip** / **Pick another** (the 8 × 5
-  grid). The Pixel Watch and the Renpho scale (Health Connect) come next.
+  grid). **Workouts from a photo** (Catarina's CrossFit plan from the coach): uploading the photo marks that day's
+  workout, Claude reads the plan off it (warm-up / strength / WOD), the score can be added after; the photo is kept.
+  After **3 days** with no workout (photo or program) a private Telegram nudge at 19:00, at most every other day.
+  Everyone sees only their own Health tab. The Pixel Watch and the Renpho scale (Health Connect) come next.
 - **Blood pressure log** (per adult, turned on from their profile; only signed-in parents can see it): type the two
   numbers straight through, tap tags (forgot meds, after training…), save. The heart next to your picture opens it.
   Or message the bot privately: `128/82 after training` (`undo` removes it). "Open report" gives a printable page for

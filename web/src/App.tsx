@@ -148,7 +148,7 @@ export function App() {
         {tab === 'docs' && config?.features.docs && <DocsView />}
         {tab === 'money' && me && config?.features.money && <MoneyView meName={me.name} />}
         {tab === 'watch' && config?.features.watch && <WatchView />}
-        {tab === 'health' && me && config?.features.health && <HealthView members={members} me={members.find((m) => m.id === me.id) ?? me} telegramOn={!!config.features.telegram} />}
+        {tab === 'health' && me && config?.features.health && <HealthView me={members.find((m) => m.id === me.id) ?? me} telegramOn={!!config.features.telegram} />}
         {tab === 'family' && <FamilyView members={members} canEdit={canEdit} googleOn={!!config?.features.google} telegramOn={!!config?.features.telegram} onChanged={loadAll} />}
 
         <footer className="footer">

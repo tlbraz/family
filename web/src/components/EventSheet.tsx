@@ -113,7 +113,7 @@ function applyDraft(f: Form, d: EventDraft, members: Member[]): Form {
 }
 
 /** Shrinks a photo to ≤1600 px JPEG so uploads stay small. */
-async function photoToBase64(file: File): Promise<{ mediaType: string; data: string }> {
+export async function photoToBase64(file: File): Promise<{ mediaType: string; data: string }> {
   const bmp = await createImageBitmap(file);
   const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
   const canvas = document.createElement('canvas');

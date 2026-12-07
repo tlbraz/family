@@ -5,6 +5,7 @@ import { api, type TelegramStatus } from '../api';
 import { dateKey, timeOf } from '../dates';
 import { Icon } from './Icon';
 import { WorkoutCard } from './Workout';
+import { WorkoutLogsCard } from './WorkoutLogs';
 import './Health.css';
 
 // The Health tab, step 1: today's water, supplements and weight, per adult; the plan and Telegram underneath.
@@ -17,13 +18,13 @@ const ago = (iso: string) => {
   return days <= 0 ? `today ${timeOf(iso)}` : days === 1 ? 'yesterday' : `${days} days ago`;
 };
 
-export function HealthView({ members, me, telegramOn }: { members: Member[]; me: Member; telegramOn: boolean }) {
-  const adults = members.filter((m) => m.role === 'parent');
-  const [who, setWho] = useState(me.id);
+/** The signed-in parent's own health: everyone sees only their own. */
+export function HealthView({ me, telegramOn }: { me: Member; telegramOn: boolean }) {
+  const who = me.id;
   const [day, setDay] = useState<FitnessDay | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [workoutsKey, setWorkoutsKey] = useState(0);
-  const person = adults.find((m) => m.id === who) ?? me;
+  const person = me;
 
   const load = useCallback(() => {
     setError(null);
@@ -46,17 +47,10 @@ export function HealthView({ members, me, telegramOn }: { members: Member[]; me:
     <div className="fit-view">
       <header className="cal-head">
         <div className="cal-title">
-          <span className="eyebrow">Only parents see this</span>
+          <span className="eyebrow">Your health</span>
           <h1>Health</h1>
         </div>
       </header>
-      {adults.length > 1 && (
-        <div className="segmented fit-who" role="group" aria-label="Whose">
-          {adults.map((m) => (
-            <button key={m.id} className={who === m.id ? 'on' : ''} aria-pressed={who === m.id} onClick={() => setWho(m.id)}>{m.name}</button>
-          ))}
-        </div>
-      )}
       {error && <p className="error">{error}</p>}
       {day && !day.enabled && (
         <section className="card fit-off">
@@ -68,6 +62,7 @@ export function HealthView({ members, me, telegramOn }: { members: Member[]; me:
       {day?.enabled && (
         <>
           <WorkoutCard memberId={who} refreshKey={workoutsKey} />
+          <WorkoutLogsCard memberId={who} refreshKey={workoutsKey} />
           <WaterCard day={day} onAdd={(ml) => act(api.addWater(who, ml))} onRemove={(id) => act(api.deleteFitnessEntry(who, 'water', id))} />
           <SupplementsCard day={day} onTick={(s, time, taken) => act(api.markTaken(who, { day: day.day, time, taken, ids: [s.id] }))} />
           <WeightCard weights={day.weights} onAdd={(n) => act(api.addWeight(who, n))} onRemove={(id) => act(api.deleteFitnessEntry(who, 'weight', id))} />

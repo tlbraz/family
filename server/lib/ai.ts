@@ -58,6 +58,48 @@ export async function draftEvent(input: { text?: string; image?: ImageInput }, f
   return response.parsed_output;
 }
 
+const WorkoutRead = z.object({
+  title: z.string().describe('Short title of the session, e.g. "Bench press + KB swings / box jump AMRAP"'),
+  date: z.string().nullable().describe('YYYY-MM-DD of the plan if a date is written on it, else null'),
+  sections: z
+    .array(z.object({ name: z.string().describe('Section heading as written, e.g. "Warm-up", "STRENGTH", "WOD (18\')"'), lines: z.array(z.string()) }))
+    .describe('The plan, section by section, lines as written (exercises, sets, loads, times)'),
+});
+export type WorkoutRead = z.infer<typeof WorkoutRead>;
+
+/** Reads a workout plan (e.g. the CrossFit coach's "Plano de Treino" screenshot) into a title and its sections. */
+export async function readWorkout(image: ImageInput, now = new Date()): Promise<WorkoutRead> {
+  const client = new Anthropic();
+  let response;
+  try {
+    response = await client.messages.parse({
+      model: 'claude-haiku-4-5',
+      max_tokens: 2048,
+      output_config: { format: zodOutputFormat(WorkoutRead) },
+      messages: [{
+        role: 'user',
+        content: [
+          { type: 'image', source: { type: 'base64', media_type: image.mediaType, data: image.data } },
+          {
+            type: 'text',
+            text: [
+              'This is a workout plan (often a CrossFit box\'s "Plano de Treino" posted in a chat).',
+              'Copy it into sections with their lines exactly as written (keep Portuguese, numbers, loads like @16/12kg and times like 1\'30). Leave out chat names, logos and timestamps.',
+              'Lines before the first heading (STRENGTH, WOD…) are the warm-up: put them in a section called "Warm-up".',
+              'The title names the main work in a few words (the strength movement and the WOD), not the warm-up.',
+              `Dates like 03/12/26 are day/month/year. Today is ${dateKey(now)}.`,
+            ].join('\n'),
+          },
+        ],
+      }],
+    });
+  } catch (e) {
+    throw new AiError(friendly(e));
+  }
+  if (response.stop_reason === 'refusal' || !response.parsed_output) throw new AiError("Couldn't read the plan from that picture.");
+  return response.parsed_output;
+}
+
 /** An error whose message can be shown to the parent as is. */
 export class AiError extends Error {}
 

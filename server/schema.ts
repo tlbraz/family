@@ -278,3 +278,25 @@ export const liftSets = pgTable(
   },
   (t) => [primaryKey({ columns: [t.workoutId, t.exercise, t.set] })],
 );
+
+// Workouts logged from a photo (Catarina's CrossFit plan from the coach): uploading it marks that day's workout;
+// what Claude reads off the picture (title, sections) fills in the details when it can.
+export const workoutLogs = pgTable(
+  'workout_logs',
+  {
+    id: serial('id').primaryKey(),
+    memberId: integer('member_id')
+      .notNull()
+      .references(() => members.id, { onDelete: 'cascade' }),
+    day: date('day').notNull(),
+    title: text('title').notNull(),
+    planDate: date('plan_date'), // the date written on the plan, if any
+    sections: jsonb('sections').$type<{ name: string; lines: string[] }[]>().notNull().default([]),
+    score: text('score'),
+    notes: text('notes'),
+    mime: text('mime'),
+    photo: text('photo'), // base64
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index('workout_logs_member_day_idx').on(t.memberId, t.day)],
+);
