@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bmiClass, fatClass } from '../../shared/fitness';
-import { importFromPhone, nightOf, span } from './hc';
+import { importFromPhone, nightOf, sleepStage, span } from './hc';
 
 describe('Health Connect records', () => {
   it('reads when a record started and ended (sleep from its end and length)', () => {
@@ -14,6 +14,12 @@ describe('Health Connect records', () => {
     const n = (end: string, hours: number) => ({ end: new Date(end), value: hours * 3600 });
     const from = new Date('2026-12-06T12:00:00Z'), to = new Date('2026-12-07T18:00:00Z');
     expect(nightOf([n('2026-12-07T07:00:00Z', 7), n('2026-12-07T14:00:00Z', 0.5), n('2026-12-06T07:00:00Z', 8)], from, to)?.value).toBe(7 * 3600);
+  });
+
+  it('reads sleep stages as numbers (Health Connect) or names', () => {
+    expect(['5', '6', '4', '2', '1', '3', '7', '0'].map(sleepStage)).toEqual(['deep', 'rem', 'light', 'light', 'awake', 'awake', 'awake', null]);
+    expect(sleepStage('REM')).toBe('rem');
+    expect(sleepStage('awake_in_bed')).toBe('awake');
   });
 
   it('names BMI and body-fat ranges like the scale', () => {

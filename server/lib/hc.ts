@@ -21,7 +21,7 @@ const when = (v: unknown) => (typeof v === 'string' && !Number.isNaN(Date.parse(
 const TYPES: Record<string, (r: Rec) => number | null> = {
   steps: (r) => num(r.count),
   active_calories: (r) => num(r.calories),
-  total_calories: (r) => num(r.calories),
+  // total_calories left out: the watch writes one per minute (43,000 a month) and nothing here uses it.
   distance: (r) => num(r.meters),
   weight: (r) => num(r.kilograms),
   body_fat: (r) => num(r.percentage),
@@ -171,6 +171,19 @@ export async function bodyStats(db: Db, memberId: number, now = new Date()): Pro
   };
 }
 
+/**
+ * A sleep stage as Health Connect writes it: a number (SleepSessionRecord: 1 awake, 2 sleeping, 3 out of bed, 4 light,
+ * 5 deep, 6 REM, 7 awake in bed) or, from other apps, a name.
+ */
+export function sleepStage(stage: unknown): 'deep' | 'rem' | 'light' | 'awake' | null {
+  const s = String(stage ?? '').toLowerCase();
+  if (s === '5' || s.includes('deep')) return 'deep';
+  if (s === '6' || s.includes('rem')) return 'rem';
+  if (s === '4' || s === '2' || s.includes('light') || s === 'sleeping') return 'light';
+  if (s === '1' || s === '3' || s === '7' || s.includes('awake') || s.includes('out_of_bed')) return 'awake';
+  return null;
+}
+
 /** The night's sleep: the longest session ending between `from` (noon the day before) and `to` (that evening). */
 export const nightOf = <T extends { end: Date | null; value: number | null }>(sleeps: T[], from: Date, to: Date) =>
   sleeps.filter((r) => r.end && r.end >= from && r.end < to).sort((a, b) => (b.value ?? 0) - (a.value ?? 0))[0];
@@ -192,8 +205,8 @@ export async function watchDay(db: Db, memberId: number, day: string): Promise<W
   let sleep: WatchDay['sleep'] = null;
   if (night?.value) {
     const stages = (Array.isArray(night.data?.stages) ? night.data!.stages : []) as { stage?: unknown; duration_seconds?: number }[];
-    const mins = (pattern: RegExp) => Math.round(stages.filter((s) => pattern.test(String(s.stage ?? '').toLowerCase())).reduce((a, s) => a + (s.duration_seconds ?? 0), 0) / 60);
-    sleep = { minutes: Math.round(night.value / 60), deep: mins(/deep/), rem: mins(/rem/), light: mins(/light|sleeping/), awake: mins(/awake|out_of_bed/), end: night.end!.toISOString() };
+    const mins = (kind: string) => Math.round(stages.filter((s) => sleepStage(s.stage) === kind).reduce((a, s) => a + (s.duration_seconds ?? 0), 0) / 60);
+    sleep = { minutes: Math.round(night.value / 60), deep: mins('deep'), rem: mins('rem'), light: mins('light'), awake: mins('awake'), end: night.end!.toISOString() };
   }
   return {
     steps: bySource(counts.filter((r) => r.type === 'steps')),
